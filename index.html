@@ -1,28 +1,857 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Human Artifact</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1017">
+<meta name="description" content="Who Decides? An interactive exploration of human agency, artificial intelligence, and the decisions we delegate to technology.">
+<title>Who Decides? — A Human Artifact</title>
+
+<style>
+:root {
+  --bg: #0b1017;
+  --panel: #131d28;
+  --panel-light: #192634;
+  --text: #edf3f3;
+  --muted: #a0aeb9;
+  --line: #2b3a48;
+  --mint: #a3e8d0;
+  --gold: #edc58b;
+  --radius: 18px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 80% 0%, #203d403d, transparent 38%),
+    var(--bg);
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.65;
+}
+
+button { font: inherit; }
+
+.topbar {
+  max-width: 1120px;
+  margin: auto;
+  padding: 22px 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.brand span { color: var(--mint); }
+
+.top-label {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.shell {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 65px 25px 50px;
+}
+
+.eyebrow {
+  color: var(--mint);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+h1 {
+  font-size: clamp(45px, 8vw, 83px);
+  letter-spacing: -5px;
+  line-height: 0.98;
+  margin: 0 0 22px;
+  font-weight: 850;
+}
+
+h1 span { color: var(--mint); }
+
+h2 {
+  font-size: clamp(27px, 4vw, 38px);
+  letter-spacing: -1px;
+  line-height: 1.2;
+  margin: 8px 0 15px;
+}
+
+h3 { line-height: 1.3; }
+
+p { margin: 0 0 15px; }
+
+.lead {
+  font-size: 19px;
+  max-width: 690px;
+  color: #c2cdd4;
+  line-height: 1.7;
+}
+
+.panel {
+  background: linear-gradient(145deg, #172532, #111923);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(23px, 5vw, 40px);
+  margin-top: 36px;
+  box-shadow: 0 22px 65px #00000020;
+}
+
+.intro-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 25px 0;
+}
+
+.mini-card {
+  border: 1px solid var(--line);
+  background: #ffffff04;
+  border-radius: 13px;
+  padding: 19px;
+}
+
+.mini-card strong {
+  display: block;
+  color: var(--mint);
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  margin-bottom: 7px;
+  text-transform: uppercase;
+}
+
+.mini-card p {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0;
+}
+
+.primary, .secondary {
+  border-radius: 9px;
+  padding: 13px 21px;
+  cursor: pointer;
+  font-weight: 750;
+  transition: transform .15s, background .15s;
+}
+
+.primary {
+  color: #0b1717;
+  background: var(--mint);
+  border: 1px solid var(--mint);
+}
+
+.primary:hover { background: #c0f5e1; transform: translateY(-2px); }
+
+.secondary {
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line);
+}
+
+.secondary:hover { background: var(--panel-light); }
+
+button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: .35;
+  transform: none;
+}
+
+.note {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 18px;
+}
+
+.progress-wrap {
+  margin-bottom: 30px;
+}
+
+.progress-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 9px;
+}
+
+.progress-track {
+  height: 5px;
+  background: #283744;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--mint);
+  border-radius: 10px;
+  transition: width .25s ease;
+}
+
+.scenario-number {
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.scenario-description {
+  color: var(--muted);
+  max-width: 720px;
+}
+
+.choice-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 27px;
+}
+
+.choice {
+  width: 100%;
+  text-align: left;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 19px;
+  cursor: pointer;
+  background: #111b26;
+  transition: border .15s, background .15s, transform .15s;
+}
+
+.choice:hover {
+  border-color: #91cdbb;
+  transform: translateY(-2px);
+}
+
+.choice.selected {
+  border: 2px solid var(--mint);
+  background: #a3e8d010;
+  padding: 18px;
+}
+
+.choice-title {
+  font-weight: 800;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.choice-description {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.choice-tag {
+  color: var(--mint);
+  font-size: 10px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.feedback {
+  padding: 14px 17px;
+  background: #a3e8d00c;
+  border-left: 3px solid var(--mint);
+  border-radius: 5px;
+  margin-top: 18px;
+  font-size: 14px;
+  color: #c6d9d5;
+}
+
+.navigation {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 29px;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 25px 0;
+}
+
+.result-box {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #ffffff04;
+}
+
+.result-number {
+  font-size: 34px;
+  font-weight: 850;
+  color: var(--mint);
+}
+
+.result-label {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.profile {
+  border: 1px solid #a3e8d055;
+  background: #a3e8d00b;
+  padding: 23px;
+  border-radius: 14px;
+  margin: 24px 0;
+}
+
+.profile h3 {
+  color: var(--mint);
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+
+.reflection-list {
+  padding-left: 22px;
+  color: #c5d0d7;
+}
+
+.reflection-list li { margin: 10px 0; }
+
+.final-question {
+  border-top: 1px solid var(--line);
+  margin-top: 32px;
+  padding-top: 25px;
+  font-size: clamp(22px, 4vw, 31px);
+  line-height: 1.35;
+  font-weight: 800;
+}
+
+.final-question span { color: var(--mint); }
+
+.footer {
+  text-align: center;
+  margin-top: 50px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.footer strong { color: var(--mint); }
+
+@media(max-width: 650px) {
+  .shell { padding: 45px 18px; }
+  .topbar { padding: 17px 18px; }
+  .top-label { font-size: 9px; }
+  h1 { letter-spacing: -3px; }
+  .intro-grid { grid-template-columns: 1fr; }
+  .result-grid { grid-template-columns: 1fr; }
+  .navigation { flex-direction: column-reverse; }
+  .navigation button { width: 100%; }
+  .choice-title { flex-direction: column; }
+}
+</style>
 </head>
+
 <body>
+<header class="topbar">
+  <div class="brand">HUMAN<span>.</span>TECH</div>
+  <div class="top-label">An interactive human artifact · 2026</div>
+</header>
 
-    <h1>My Human Artifact</h1>
+<main class="shell">
+  <div class="eyebrow">Technology · Agency · Choice</div>
+  <h1>Who <span>Decides?</span></h1>
+  <p class="lead">
+    An experiment about artificial intelligence, convenience, and
+    the decisions we gradually hand over to technology.
+  </p>
 
-    <p>
-        This website is my Human Artifact project for my technology course.
-    </p>
+  <div id="app" aria-live="polite"></div>
 
-    <p>
-        I will use this page to explore questions about humans, technology,
-        and how technologies can shape the way we live.
-    </p>
+  <footer class="footer">
+    <strong>WHO DECIDES?</strong><br>
+    A Human Artifact exploring our relationship with intelligent technology.
+  </footer>
+</main>
 
-    <h2>Dev Blog 3</h2>
+<script>
+const scenarios = [
+  {
+    category: "Memory",
+    title: "What should your assistant remember?",
+    description:
+      "Imagine using the same AI assistant every day. Over time, it could learn your preferences, remember your projects, and recognize patterns in your life. How much should it remember?",
+    options: [
+      {
+        title: "Only remember what I specifically ask",
+        description:
+          "I choose what gets saved. The assistant retrieves information only when I request it.",
+        tag: "PERSONAL CONTROL",
+        level: 0,
+        checkpoint: true,
+        feedback:
+          "You keep control over what becomes part of your digital memory. The trade-off is that you may need to repeat context or manage information yourself."
+      },
+      {
+        title: "Suggest memories and ask before saving",
+        description:
+          "The assistant identifies useful information but asks me before adding it to its memory.",
+        tag: "SHARED CONTROL",
+        level: 1,
+        checkpoint: true,
+        feedback:
+          "You let AI recognize useful patterns while keeping an approval point. It can help with remembering without having unlimited freedom to store information."
+      },
+      {
+        title: "Remember useful things automatically",
+        description:
+          "The assistant saves relevant details and brings them back when it believes they may help me.",
+        tag: "MORE DELEGATION",
+        level: 2,
+        checkpoint: false,
+        feedback:
+          "You prioritize continuity and convenience. The assistant becomes more integrated into your daily life, while you give up some control over what it remembers and when it uses that information."
+      }
+    ]
+  },
+  {
+    category: "Time",
+    title: "Who should organize your day?",
+    description:
+      "Your assistant knows your calendar, deadlines, preferences, and routine. It notices conflicts and believes it can manage your time more efficiently.",
+    options: [
+      {
+        title: "Give me suggestions; I will organize things",
+        description:
+          "The assistant identifies conflicts and proposes a schedule. I make the changes.",
+        tag: "PERSONAL CONTROL",
+        level: 0,
+        checkpoint: true,
+        feedback:
+          "You use AI as an additional perspective without giving it responsibility for your schedule. Your time remains yours to organize."
+      },
+      {
+        title: "Draft and rearrange my routine, then ask",
+        description:
+          "The assistant can reorganize routine tasks but must ask before changing important commitments.",
+        tag: "SHARED CONTROL",
+        level: 1,
+        checkpoint: true,
+        feedback:
+          "You delegate organization while keeping an approval point for changes. This balances efficiency with personal responsibility."
+      },
+      {
+        title: "Let it manage my schedule automatically",
+        description:
+          "The assistant can rearrange routine events and adjust my calendar based on its understanding of my priorities.",
+        tag: "MORE DELEGATION",
+        level: 2,
+        checkpoint: false,
+        feedback:
+          "You prioritize convenience and coordination. The assistant takes a more active role in deciding how your time is allocated."
+      }
+    ]
+  },
+  {
+    category: "Recommendations",
+    title: "How much should recommendations influence you?",
+    description:
+      "You need to make an important choice. Your assistant has analyzed your preferences, goals, and available options. Its recommendation seems convincing.",
+    options: [
+      {
+        title: "Show me the options and their trade-offs",
+        description:
+          "I want to compare alternatives and decide which factors matter most.",
+        tag: "PERSONAL CONTROL",
+        level: 0,
+        checkpoint: true,
+        feedback:
+          "You use AI to expand the information available to you but retain the responsibility for weighing the alternatives."
+      },
+      {
+        title: "Rank the options and explain why",
+        description:
+          "The assistant identifies its strongest recommendation, explains its reasoning, and lets me choose.",
+        tag: "SHARED CONTROL",
+        level: 1,
+        checkpoint: true,
+        feedback:
+          "You allow AI to influence how you see the options, while retaining the final choice. Its recommendation may still shape what you consider important."
+      },
+      {
+        title: "Choose the option that best matches my priorities",
+        description:
+          "The assistant selects an option using what it knows about my goals and preferences.",
+        tag: "MORE DELEGATION",
+        level: 2,
+        checkpoint: false,
+        feedback:
+          "You trust the assistant to interpret your priorities and select the best match. That may save time, but it places more influence in the system's hands."
+      }
+    ]
+  },
+  {
+    category: "Communication",
+    title: "How much of your voice should AI provide?",
+    description:
+      "You need to write an important message. Your assistant understands your usual writing style and can produce a polished draft in seconds.",
+    options: [
+      {
+        title: "Help me brainstorm and organize my thoughts",
+        description:
+          "The assistant helps with ideas and structure, but I write the final message.",
+        tag: "PERSONAL CONTROL",
+        level: 0,
+        checkpoint: true,
+        feedback:
+          "You use AI as a thinking partner while keeping your own expression at the center of the communication."
+      },
+      {
+        title: "Write a draft for me to edit and approve",
+        description:
+          "The assistant creates a complete draft, and I revise it before using it.",
+        tag: "SHARED CONTROL",
+        level: 1,
+        checkpoint: true,
+        feedback:
+          "You delegate the initial work without giving up your opportunity to shape the final message."
+      },
+      {
+        title: "Generate the finished message in my style",
+        description:
+          "The assistant produces a polished message that I can use with minimal editing.",
+        tag: "MORE DELEGATION",
+        level: 2,
+        checkpoint: false,
+        feedback:
+          "You prioritize speed and consistency. The result may sound like you, but you contribute less of the actual writing process."
+      }
+    ]
+  },
+  {
+    category: "Judgment",
+    title: "What should happen when a decision really matters?",
+    description:
+      "You face a difficult personal decision involving competing priorities. Your AI assistant has analyzed the possibilities and believes it knows which direction best matches your goals.",
+    options: [
+      {
+        title: "Help me understand the decision, but leave it to me",
+        description:
+          "The assistant asks questions, explores consequences, and helps me clarify my values.",
+        tag: "PERSONAL CONTROL",
+        level: 0,
+        checkpoint: true,
+        feedback:
+          "You keep responsibility for the decision. AI helps you examine your thinking rather than replacing your judgment."
+      },
+      {
+        title: "Recommend a direction and let me decide",
+        description:
+          "The assistant gives its recommendation, explains uncertainty, and waits for my decision.",
+        tag: "SHARED CONTROL",
+        level: 1,
+        checkpoint: true,
+        feedback:
+          "You invite AI into an important decision but retain the final responsibility. Its advice may still have considerable influence."
+      },
+      {
+        title: "Let the assistant select the best direction",
+        description:
+          "The assistant chooses the option it believes best serves my stated goals and priorities.",
+        tag: "MORE DELEGATION",
+        level: 2,
+        checkpoint: false,
+        feedback:
+          "You give the assistant a much larger role in exercising judgment. The important question becomes who is responsible for the outcome."
+      }
+    ]
+  }
+];
 
-    <p>
-        Interactive infographic coming soon.
-    </p>
+const app = document.getElementById("app");
+let currentStep = -1;
+let answers = Array(scenarios.length).fill(null);
 
+function renderIntro() {
+  currentStep = -1;
+
+  app.innerHTML = `
+    <section class="panel">
+      <div class="eyebrow">Before you begin</div>
+      <h2>Imagine a world where your AI can do almost everything.</h2>
+      <p>
+        It remembers your experiences, organizes your time, recommends
+        your next move, writes in your style, and helps you make difficult
+        decisions.
+      </p>
+      <p>
+        Every new capability offers convenience. But each one also raises
+        a question about control, responsibility, and independent judgment.
+      </p>
+
+      <div class="intro-grid">
+        <div class="mini-card">
+          <strong>The experiment</strong>
+          <p>Five everyday situations. Three possible approaches in each.</p>
+        </div>
+        <div class="mini-card">
+          <strong>Your agency</strong>
+          <p>Your choices shape the final reflection. There are no correct answers.</p>
+        </div>
+      </div>
+
+      <p>
+        Choose according to what you would genuinely be comfortable with,
+        not what you think you are supposed to choose.
+      </p>
+
+      <button class="primary" id="start">Begin the experience →</button>
+
+      <p class="note">
+        This is a fictional simulation. It does not connect to an AI service,
+        collect personal data, or measure your real-world behavior.
+      </p>
+    </section>
+  `;
+
+  document.getElementById("start").addEventListener("click", () => {
+    currentStep = 0;
+    renderStep();
+  });
+}
+
+function renderStep() {
+  const scenario = scenarios[currentStep];
+  const selected = answers[currentStep];
+  const progress = ((currentStep + 1) / scenarios.length) * 100;
+
+  app.innerHTML = `
+    <section class="panel">
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span>YOUR EXPERIENCE</span>
+          <span>Decision ${currentStep + 1} of ${scenarios.length}</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${progress}%"></div>
+        </div>
+      </div>
+
+      <div class="scenario-number">
+        ${String(currentStep + 1).padStart(2, "0")} / ${scenario.category}
+      </div>
+
+      <h2>${scenario.title}</h2>
+      <p class="scenario-description">${scenario.description}</p>
+
+      <div class="choice-list">
+        ${scenario.options.map((option, index) => `
+          <button
+            class="choice ${selected === index ? "selected" : ""}"
+            data-choice="${index}"
+            type="button"
+            aria-pressed="${selected === index}"
+          >
+            <div class="choice-title">
+              <span>${option.title}</span>
+              <span class="choice-tag">${option.tag}</span>
+            </div>
+            <div class="choice-description">${option.description}</div>
+          </button>
+        `).join("")}
+      </div>
+
+      ${selected !== null ? `
+        <div class="feedback">
+          <strong>Your choice:</strong> ${scenario.options[selected].feedback}
+        </div>
+      ` : `
+        <p class="note">Select one response to continue.</p>
+      `}
+
+      <div class="navigation">
+        <button class="secondary" id="back" type="button">← Back</button>
+        <button class="primary" id="next" type="button" ${selected === null ? "disabled" : ""}>
+          ${currentStep === scenarios.length - 1 ? "See what your choices reveal →" : "Continue →"}
+        </button>
+      </div>
+    </section>
+  `;
+
+  document.querySelectorAll("[data-choice]").forEach(button => {
+    button.addEventListener("click", () => {
+      answers[currentStep] = Number(button.dataset.choice);
+      renderStep();
+    });
+  });
+
+  document.getElementById("back").addEventListener("click", () => {
+    if (currentStep === 0) {
+      renderIntro();
+    } else {
+      currentStep--;
+      renderStep();
+    }
+  });
+
+  document.getElementById("next").addEventListener("click", () => {
+    if (answers[currentStep] === null) return;
+
+    if (currentStep === scenarios.length - 1) {
+      renderSummary();
+    } else {
+      currentStep++;
+      renderStep();
+    }
+  });
+}
+
+function listPhrase(items) {
+  if (items.length === 0) return "none of these areas";
+  if (items.length === 1) return items[0];
+  if (items.length === 2) return items[0] + " and " + items[1];
+  return items.slice(0, -1).join(", ") + ", and " + items[items.length - 1];
+}
+
+function renderSummary() {
+  const choices = scenarios.map((scenario, index) => ({
+    category: scenario.category,
+    option: scenario.options[answers[index]]
+  }));
+
+  const high = choices.filter(x => x.option.level === 2);
+  const shared = choices.filter(x => x.option.level === 1);
+  const direct = choices.filter(x => x.option.level === 0);
+  const checkpoints = choices.filter(x => x.option.checkpoint).length;
+
+  let profile;
+  let interpretation;
+
+  if (high.length >= 3) {
+    profile = "The Efficiency-First Delegator";
+    interpretation =
+      "You frequently chose to let the assistant take a leading role. Convenience, continuity, and reduced effort appear prominently in this particular set of choices. The trade-off worth considering is how much independent judgment you want to preserve when the decisions become more personal.";
+  } else if (high.length <= 1 && checkpoints >= 4) {
+    profile = "The Deliberate Collaborator";
+    interpretation =
+      "You generally preferred keeping a human review or decision point. You appear to value AI as a partner that can expand your capabilities without routinely replacing your judgment. The trade-off is that retaining control also means taking on more of the work.";
+  } else {
+    profile = "The Selective Delegator";
+    interpretation =
+      "Your choices varied depending on the task. You were comfortable sharing or delegating some responsibilities while retaining more direct control over others. This suggests that the boundary between assistance and delegation may depend on the importance and nature of each decision.";
+  }
+
+  const highAreas = high.map(x => x.category);
+  const sharedAreas = shared.map(x => x.category);
+  const directAreas = direct.map(x => x.category);
+
+  app.innerHTML = `
+    <section class="panel">
+      <div class="eyebrow">Your decisions · Your reflection</div>
+      <h2>You have reached the end.</h2>
+      <p class="scenario-description">
+        There are no perfect answers here. What matters is the pattern
+        that emerged from the choices you made.
+      </p>
+
+      <div class="result-grid">
+        <div class="result-box">
+          <div class="result-number">${high.length}/5</div>
+          <span class="result-label">Most automated options selected</span>
+        </div>
+        <div class="result-box">
+          <div class="result-number">${shared.length}/5</div>
+          <span class="result-label">Shared-control options selected</span>
+        </div>
+        <div class="result-box">
+          <div class="result-number">${checkpoints}/5</div>
+          <span class="result-label">Decisions retaining a human checkpoint</span>
+        </div>
+      </div>
+
+      <div class="profile">
+        <div class="eyebrow">Your choice pattern</div>
+        <h3>${profile}</h3>
+        <p>${interpretation}</p>
+      </div>
+
+      <h3>Looking at your choices</h3>
+      <p>
+        <strong>More automation:</strong>
+        You gave the assistant a leading role in ${listPhrase(highAreas)}.
+      </p>
+      <p>
+        <strong>Shared control:</strong>
+        You chose collaboration in ${listPhrase(sharedAreas)}.
+      </p>
+      <p>
+        <strong>More direct human control:</strong>
+        You kept a more active role in ${listPhrase(directAreas)}.
+      </p>
+
+      <h3>Your five decisions</h3>
+      <ul class="reflection-list">
+        ${choices.map(x => `
+          <li>
+            <strong>${x.category}:</strong> ${x.option.title}
+          </li>
+        `).join("")}
+      </ul>
+
+      <div class="final-question">
+        You decided how much help to accept.<br><br>
+        But <span>who should be responsible</span> for what happens next?
+      </div>
+
+      <p class="note">
+        This reflection summarizes only the choices made in this simulation.
+        The categories are illustrative, not a psychological assessment
+        or a scientific measurement of autonomy.
+      </p>
+
+      <div class="navigation">
+        <button class="secondary" id="review" type="button">← Review my choices</button>
+        <button class="primary" id="restart" type="button">Start again ↻</button>
+      </div>
+    </section>
+  `;
+
+  document.getElementById("review").addEventListener("click", () => {
+    currentStep = 0;
+    renderStep();
+  });
+
+  document.getElementById("restart").addEventListener("click", () => {
+    answers = Array(scenarios.length).fill(null);
+    renderIntro();
+    window.scrollTo({top: 0, behavior: "smooth"});
+  });
+}
+
+renderIntro();
+</script>
 </body>
 </html>
